@@ -1,0 +1,9 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1>Home</h1>
+{% for t in tweets %}
+  <div><b>{{ t.username }}</b> <small>{{ t.created_at }}</small><br>{{ t.text }}</div><hr>
+{% endfor %}
+{% if page > 1 %}<a href="{{ url_for('home', page=page-1) }}">&laquo; Newer</a>{% endif %}
+{% if tweets|length == 20 %}<a href="{{ url_for('home', page=page+1) }}">Older &raquo;</a>{% endif %}
+{% endblock %}

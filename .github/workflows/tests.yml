@@ -1,0 +1,16 @@
+name: tests
+on: [push, pull_request]
+jobs:
+  build-and-up:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and start containers
+        run: docker compose up -d --build
+      - name: Wait for the site to respond
+        run: |
+          for i in $(seq 1 40); do
+            if curl -sf http://localhost:8042/ >/dev/null; then echo "site is up"; exit 0; fi
+            sleep 5
+          done
+          echo "site did not come up"; docker compose logs; exit 1

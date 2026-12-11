@@ -1,0 +1,28 @@
+services:
+  postgres:
+    build: ./services/postgres
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: pass
+      POSTGRES_DB: twitter
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+  web:
+    build:
+      context: ./services/web
+      dockerfile: Dockerfile.prod
+    environment:
+      DATABASE_URL: postgresql://postgres:pass@postgres:5432/twitter
+      SECRET_KEY: prodsecret
+    expose:
+      - "5000"
+    depends_on:
+      - postgres
+  nginx:
+    build: ./services/nginx
+    ports:
+      - "8043:80"
+    depends_on:
+      - web
+volumes:
+  pgdata:

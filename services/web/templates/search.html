@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1>Search</h1>
+<form method="get">
+  <input name="q" value="{{ q }}" placeholder="search messages">
+  <button type="submit">Search</button>
+</form>
+{% if q %}
+  {% if suggestions %}
+    <p>Did you mean:
+      {% for s in suggestions %}<a href="{{ url_for('search', q=s.word) }}">{{ s.word }}</a> {% endfor %}
+    </p>
+  {% endif %}
+  {% for r in results %}
+    <div><b>{{ r.username }}</b> <small>{{ r.created_at }}</small><br>{{ r.snippet|safe }}</div><hr>
+  {% else %}
+    <p>No results.</p>
+  {% endfor %}
+  {% if page > 1 %}<a href="{{ url_for('search', q=q, page=page-1) }}">&laquo; Prev</a>{% endif %}
+  {% if results|length == 20 %}<a href="{{ url_for('search', q=q, page=page+1) }}">Next &raquo;</a>{% endif %}
+{% endif %}
+{% endblock %}

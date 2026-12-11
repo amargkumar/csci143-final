@@ -1,0 +1,22 @@
+<!doctype html>
+<html>
+<head><title>Twitter Clone</title></head>
+<body>
+<nav>
+  <a href="{{ url_for('home') }}">Home</a> |
+  <a href="{{ url_for('search') }}">Search</a> |
+  {% if current_user %}
+    <a href="{{ url_for('create_message') }}">New Message</a> |
+    <a href="{{ url_for('logout') }}">Logout ({{ current_user }})</a>
+  {% else %}
+    <a href="{{ url_for('login') }}">Login</a> |
+    <a href="{{ url_for('create_account') }}">Create Account</a>
+  {% endif %}
+</nav>
+<hr>
+{% with msgs = get_flashed_messages() %}
+  {% if msgs %}<ul>{% for m in msgs %}<li style="color:red">{{ m }}</li>{% endfor %}</ul>{% endif %}
+{% endwith %}
+{% block content %}{% endblock %}
+</body>
+</html>

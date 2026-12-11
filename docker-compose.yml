@@ -1,0 +1,22 @@
+services:
+  postgres:
+    build: ./services/postgres
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: pass
+      POSTGRES_DB: twitter
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+  web:
+    build:
+      context: ./services/web
+      network: host
+    environment:
+      DATABASE_URL: postgresql://postgres:pass@postgres:5432/twitter
+      SECRET_KEY: devsecret
+    ports:
+      - "8042:5000"
+    depends_on:
+      - postgres
+volumes:
+  pgdata:
