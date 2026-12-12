@@ -1,4 +1,4 @@
-# CSCI 143 Final Project — Twitter Clone
+# CSCI 143 Final Project Twitter Clone
 
 ## Overview
 A database-backed Twitter-clone web app built on the Instagram tech stack:
