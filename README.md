@@ -1,49 +1,53 @@
 # CSCI 143 Final Project: Twitter Clone
 
-## Overview
-A database-backed Twitter-clone web app built on the Instagram tech stack:
-**Flask (Python) + PostgreSQL**, containerized with **Docker**, and served behind
-**nginx** in production. Users can create accounts, log in and out, post messages,
-browse a paginated chronological feed, and run **full-text search** over all
-messages with relevance ranking, match highlighting, and spelling suggestions.
-The database holds **1,000,000+ users and 1,000,000+ messages**. Every route is
-backed by an appropriate index, and all SQL uses bound parameters, so there is no
-SQL-injection surface.
+This is my final project for CSCI 143. It's a twitter clone, a webpage where you can
+make an account, log in, post messages, see a feed of everyone's messages, and search
+through them. It runs on flask and postgres inside docker, with nginx in front for the
+production setup. The database has over 1,000,000 users and over 1,000,000 messages, and
+every page is backed by an index so it stays fast. All the SQL uses bound parameters, so
+there's no SQL injection.
 
-## Architecture
-- **web**: Flask app (dev uses the Flask server, prod uses gunicorn). Raw SQL via SQLAlchemy `text()` with bound parameters.
-- **postgres**: PostgreSQL 16. Schema auto-loaded from `services/postgres/schema.sql`; data persisted in the `pgdata` volume.
-- **nginx**: reverse proxy in front of the web service (production only).
+## How it's set up
+- web: the flask app. In dev it runs the flask server, in prod it runs gunicorn. It
+  talks to postgres with raw SQL through SQLAlchemy, using bound parameters.
+- postgres: postgres 16. The schema loads itself from services/postgres/schema.sql on
+  startup, and the data lives in the pgdata volume so it doesn't disappear when I bring
+  the containers down.
+- nginx: sits in front of the web service in production.
 
-## Schema (`services/postgres/schema.sql`)
-- `users(id_users PK, username UNIQUE, created_at)`
-- `credentials(id_users PK references users, password_hash)`. Passwords are stored **hashed** (werkzeug).
-- `tweets(id_tweets PK, id_users references users, created_at, text, search_vector)`. `search_vector` is a generated `tsvector`.
-- `words`: vocabulary for trigram spelling suggestions.
+## The tables (services/postgres/schema.sql)
+- users: id_users (primary key), username (unique), created_at
+- credentials: id_users, password_hash. Passwords are hashed with werkzeug, never stored as plain text.
+- tweets: id_tweets (primary key), id_users, created_at, text, and a generated search_vector for full text search
+- words: a list of words I use for the spelling suggestions
 
-Indexes: btree `tweets(created_at)` for the feed, GIN `tweets(search_vector)` for
-full-text search, GIN-trigram `words(word)` for suggestions, and a UNIQUE btree
-`users(username)` for login and duplicate checks.
+Indexes: a btree on tweets(created_at) for the feed, a GIN index on tweets(search_vector)
+for search, a GIN trigram index on words for the suggestions, and the unique btree on
+users(username) that I use to log people in and to check for duplicate accounts.
 
-## Build Instructions
-### Development
+## How to run it
+Dev:
+
     docker compose up -d --build
     docker compose exec web python load_data.py
 
-This loads 1,000,000 users and 1,000,000 tweets. Then open http://localhost:8042
+That loads the million users and million tweets. Then go to http://localhost:8042
 
-### Production
+Prod:
+
     docker compose -f docker-compose.prod.yml up -d --build
 
-Served via nginx on http://localhost:8043
+That one is served through nginx on http://localhost:8043
 
-### Shut down
-    docker compose down        # keeps the database (pgdata volume)
-    docker compose down -v     # also deletes the database
+To shut it down:
+
+    docker compose down      keeps the database
+    docker compose down -v   also deletes the database
 
 ## Routes
-`/` (feed), `/login`, `/logout`, `/create_account`, `/create_message`, `/search`
+/ (the feed), /login, /logout, /create_account, /create_message, /search
 
-## Continuous Integration
-GitHub Actions (`.github/workflows/tests.yml`) builds the containers, brings them
-up, and confirms the site responds. The badge goes green only on a clean build.
+## Tests
+I set up a github action (.github/workflows/tests.yml) that builds the containers,
+brings them up, and checks that the site responds. It only passes if everything builds
+and runs with no errors.
