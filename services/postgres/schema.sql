@@ -20,7 +20,8 @@ CREATE TABLE tweets (
 );
 
 CREATE INDEX idx_tweets_created_at ON tweets (created_at DESC);
-CREATE INDEX idx_tweets_fts ON tweets USING gin (search_vector);
+CREATE EXTENSION IF NOT EXISTS rum;
+CREATE INDEX idx_tweets_fts ON tweets USING rum (search_vector rum_tsvector_ops);
 
 CREATE TABLE words (word TEXT PRIMARY KEY);
 CREATE INDEX idx_words_trgm ON words USING gin (word gin_trgm_ops);
