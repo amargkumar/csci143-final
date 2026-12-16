@@ -100,7 +100,7 @@ def search():
             results = conn.execute(text('''
                 SELECT u.username, t.created_at,
                        ts_headline('english', t.text,
-                                   websearch_to_tsquery('english', :q)) AS snippet,
+                                   websearch_to_tsquery('english', :q), 'StartSel=<mark>, StopSel=</mark>') AS snippet,
                        ts_rank(t.search_vector,
                                websearch_to_tsquery('english', :q)) AS rank
                 FROM tweets t
